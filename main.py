@@ -3,93 +3,102 @@ import pandas as pd
 import os
 
 # Configuração da Página
-st.set_page_config(page_title="Gerenciador TCU - Trilha 00", layout="wide")
+st.set_page_config(page_title="TCU Auditor - Gestão de Estudos", layout="wide")
 
-# Dados Iniciais da Trilha 00 (Baseado no PDF)
-# Fontes: [cite: 322, 328, 370, 412, 455, 493, 520, 563, 595, 609, 653]
+# Arquivo de persistência
+DB_FILE = "progresso_tcu_auditor.csv"
+
+# Dados Iniciais Detalhados da Trilha 00 (Fonte: PDF Estratégia)
 tarefas_iniciais = [
-    {"ID": "01", "Matéria": "Português", "Tipo": "Teoria", "Conteúdo": "Aula 00: Ortografia e Acentuação completa.", "Status": "Pendente", "Horas": 0.0},
-    {"ID": "02", "Matéria": "Dir. Administrativo", "Tipo": "Teoria", "Conteúdo": "Aula 00: Regime Jurídico até Princípios Expressos (LIMPE).", "Status": "Pendente", "Horas": 0.0},
-    {"ID": "03", "Matéria": "AFO", "Tipo": "Teoria", "Conteúdo": "Aula 00: PPA e LDO na CF/88.", "Status": "Pendente", "Horas": 0.0},
-    {"ID": "04", "Matéria": "Contab. Pública", "Tipo": "Teoria", "Conteúdo": "Aula 00: Conceitos iniciais até Objeto da Contabilidade.", "Status": "Pendente", "Horas": 0.0},
-    {"ID": "05", "Matéria": "Análise de Dados", "Tipo": "Teoria", "Conteúdo": "Aula 00: Dado, Informação, Conhecimento e Inteligência + Questões.", "Status": "Pendente", "Horas": 0.0},
-    {"ID": "06", "Matéria": "Auditoria Gov.", "Tipo": "Teoria", "Conteúdo": "Aula 00: Contextualização até Princípios Éticos + 10 questões.", "Status": "Pendente", "Horas": 0.0},
-    {"ID": "07", "Matéria": "Matemática", "Tipo": "Teoria", "Conteúdo": "Aula 00: Frações até Dízima Periódica + 5 questões.", "Status": "Pendente", "Horas": 0.0},
-    {"ID": "08", "Matéria": "Português", "Tipo": "Exercícios", "Conteúdo": "Resolução de todos os exercícios da Aula 00.", "Status": "Pendente", "Horas": 0.0},
-    {"ID": "09", "Matéria": "Dir. Administrativo", "Tipo": "Teoria", "Conteúdo": "Aula 00: Princípios Implícitos até o final + 20 questões.", "Status": "Pendente", "Horas": 0.0},
-    {"ID": "10", "Matéria": "AFO", "Tipo": "Teoria", "Conteúdo": "Aula 00: LOA na CF/88 até o final + 20 questões.", "Status": "Pendente", "Horas": 0.0},
+    {"ID": "1", "Matéria": "Português", "Aula": "00", "Conteúdo": "Ortografia e Acentuação gráfica.", "Dica": "Atenção ao hiato e acentos diferenciais (tem/têm). [cite: 339]", "Link": "https://www.estrategiaconcursos.com.br/app/dashboard/cursos/219602/aulas/", "Status": "Pendente", "Horas": 0.0},
+    {"ID": "2", "Matéria": "Dir. Administrativo", "Aula": "00", "Conteúdo": "Regime Jurídico e Princípios Expressos.", "Dica": "Focar no mnemônico LIMPE e no regime de direito público. [cite: 375, 385]", "Link": "https://www.estrategiaconcursos.com.br/app/dashboard/cursos/219629/aulas/", "Status": "Pendente", "Horas": 0.0},
+    {"ID": "3", "Matéria": "AFO", "Aula": "00", "Conteúdo": "Instrumentos de planejamento: PPA e LDO.", "Dica": "PPA dura 4 anos mas não coincide com o mandato presidencial. [cite: 421]", "Link": "https://www.estrategiaconcursos.com.br/app/dashboard/cursos/219621/aulas", "Status": "Pendente", "Horas": 0.0},
+    {"ID": "4", "Matéria": "Contab. Pública", "Aula": "00", "Conteúdo": "Conceito, campo de aplicação e objeto.", "Dica": "O objeto da CASP é o Patrimônio Público, não o orçamento. [cite: 482]", "Link": "https://www.estrategiaconcursos.com.br/app/dashboard/cursos/219620/aulas", "Status": "Pendente", "Horas": 0.0},
+    {"ID": "5", "Matéria": "Análise de Dados", "Aula": "00", "Conteúdo": "Teoria da Informação e Ciclo de Vida (ETL).", "Dica": "Entenda a diferença entre conhecimento tácito e explícito. [cite: 498]", "Link": "https://www.estrategiaconcursos.com.br/app/dashboard/cursos/219616/aulas", "Status": "Pendente", "Horas": 0.0},
+    {"ID": "6", "Matéria": "Auditoria Gov.", "Aula": "00", "Conteúdo": "Contextualização e Princípios Éticos.", "Dica": "Segurança razoável não é nível absoluto de segurança. [cite: 535, 536]", "Link": "https://www.estrategiaconcursos.com.br/app/dashboard/cursos/219618/aulas", "Status": "Pendente", "Horas": 0.0},
+    {"ID": "7", "Matéria": "Matemática", "Aula": "00", "Conteúdo": "Frações e Dízimas Periódicas.", "Dica": "A preposição 'de' em frações indica multiplicação. [cite: 576]", "Link": "https://www.estrategiaconcursos.com.br/app/dashboard/cursos/219608/aulas/", "Status": "Pendente", "Horas": 0.0},
+    {"ID": "8", "Matéria": "Português", "Aula": "00", "Conteúdo": "Resolução de Exercícios (Questões Pares).", "Dica": "Técnica de estudo: resolva sem revisar para testar a base. ", "Link": "https://www.estrategiaconcursos.com.br/app/dashboard/cursos/219602/aulas/", "Status": "Pendente", "Horas": 0.0},
+    {"ID": "9", "Matéria": "Dir. Administrativo", "Aula": "00", "Conteúdo": "Princípios Implícitos e Jurisprudência.", "Dica": "Estude a Autotutela (Súmula 473 do STF). [cite: 621]", "Link": "https://www.estrategiaconcursos.com.br/app/dashboard/cursos/219629/aulas/", "Status": "Pendente", "Horas": 0.0},
+    {"ID": "10", "Matéria": "AFO", "Aula": "00", "Conteúdo": "Lei Orçamentária Anual (LOA) e Princípio da Exclusividade.", "Dica": "A LOA compreende os orçamentos Fiscal, Seguridade e Investimento. [cite: 657]", "Link": "https://www.estrategiaconcursos.com.br/app/dashboard/cursos/219621/aulas", "Status": "Pendente", "Horas": 0.0},
 ]
-
-# Gerenciamento de Dados (Persistência Simples em CSV)
-DB_FILE = "progresso_estudos.csv"
 
 def carregar_dados():
     if os.path.exists(DB_FILE):
         return pd.read_csv(DB_FILE, dtype={'ID': str})
     return pd.DataFrame(tarefas_iniciais)
 
-def salvar_dados(df):
-    df.to_csv(DB_FILE, index=False)
+def salvar_dados(df_to_save):
+    df_to_save.to_csv(DB_FILE, index=False)
 
 df = carregar_dados()
 
 # --- INTERFACE ---
-st.title("🎯 Auditor TCU - Controle de Estudo")
-st.subheader("Trilha Estratégica 00 | Organizador: Gledson Arthur") # [cite: 35, 115]
+st.title("🛡️ Painel de Estudos: Auditor TCU")
+st.markdown(f"Bem-vinda de volta, **{st.session_state.get('user_name', 'Jaqueline')}**! Foco na sua meta de 25h semanais. [cite: 130]")
 
-# Sidebar - Filtros e Metas
-st.sidebar.header("Configurações")
-meta_horas = st.sidebar.number_input("Meta Semanal (Horas)", value=25.0) # [cite: 80, 130]
-progresso_total = (len(df[df['Status'] == 'Concluído']) / len(df)) * 100
+# Abas do Sistema
+tab_checklist, tab_gestao = st.tabs(["✅ Meu Checklist", "⚙️ Gestão de Tarefas"])
 
-st.sidebar.metric("Progresso da Trilha 00", f"{progresso_total:.1f}%")
-st.sidebar.progress(progresso_total / 100)
-
-# Dashboard Principal
-col1, col2 = st.columns([2, 1])
-
-with col1:
-    st.markdown("### 📋 Checklist de Tarefas")
-    # Tabela editável
-    edited_df = st.data_editor(
-        df,
-        column_config={
-            "Status": st.column_config.SelectboxColumn(
-                "Status",
-                options=["Pendente", "Em Execução", "Concluído"],
-                required=True,
-            ),
-            "Horas": st.column_config.NumberColumn("Horas Líquidas", min_value=0, step=0.5)
-        },
-        disabled=["ID", "Matéria", "Tipo", "Conteúdo"],
-        hide_index=True,
-        use_container_width=True
-    )
-
-    if st.button("💾 Salvar Progresso"):
-        salvar_dados(edited_df)
-        st.success("Progresso salvo com sucesso!")
-        st.rerun()
-
-with col2:
-    st.markdown("### 💡 Dicas da Trilha")
-    st.info("""
-    **Técnicas Recomendadas:**
-    * **Evite resumos escritos:** Use grifos no material[cite: 126, 127].
-    * **Videoaulas:** Apenas se tiver muita dificuldade no PDF[cite: 128, 206].
-    * **Foco no Custo x Benefício:** Priorize o que mais cai[cite: 67, 78].
-    """)
+with tab_checklist:
+    col_a, col_b = st.columns([3, 1])
     
-    total_horas = df['Horas'].sum()
-    st.metric("Total de Horas Estudadas", f"{total_horas}h", f"{total_horas - meta_horas}h para a meta")
+    with col_a:
+        st.subheader("Trilha 00 - Auditor Federal de Controle Externo [cite: 117]")
+        # Editor de dados para o checklist
+        edited_df = st.data_editor(
+            df,
+            column_config={
+                "Status": st.column_config.SelectboxColumn("Status", options=["Pendente", "Em Execução", "Concluído"]),
+                "Link": st.column_config.LinkColumn("Acesso à Aula"),
+                "Horas": st.column_config.NumberColumn("Horas Líquidas", min_value=0.0, max_value=10.0, step=0.5)
+            },
+            disabled=["ID", "Matéria", "Aula", "Conteúdo", "Dica"],
+            hide_index=True,
+            use_container_width=True,
+            key="editor_checklist"
+        )
+        
+        if st.button("Salvar Progresso Atual", type="primary"):
+            salvar_dados(edited_df)
+            st.success("Progresso atualizado!")
+            st.rerun()
 
-# Seção de Links Rápidos
-st.divider()
-st.markdown("### 🔗 Acesso Rápido")
-links = {
-    "Telegram da Comunidade": "https://t.me/+kzjopCnYsHs5ZTNh", # [cite: 86]
-    "Área do Aluno Estratégia": "https://www.estrategiaconcursos.com.br/app/dashboard"
-}
-cols = st.columns(len(links))
-for i, (nome, url) in enumerate(links.items()):
-    cols[i].link_button(nome, url)
+    with col_b:
+        st.metric("Total de Horas", f"{df['Horas'].sum()}h / 25h")
+        progresso = (len(df[df['Status'] == 'Concluído']) / len(df)) * 100
+        st.progress(progresso / 100)
+        st.write(f"Conclusão da Trilha: **{progresso:.1f}%**")
+        st.info("**Dica Geral:** Evite resumos escritos; estude grifando o material. [cite: 126, 127]")
+
+with tab_gestao:
+    st.subheader("Gerenciar Banco de Tarefas")
+    
+    with st.expander("➕ Adicionar Nova Tarefa"):
+        with st.form("nova_tarefa_form", clear_on_submit=True):
+            c1, c2, c3 = st.columns(3)
+            nova_id = str(len(df) + 1)
+            materia = c1.text_input("Matéria")
+            aula = c2.text_input("Aula (ex: 01)")
+            tipo = c3.selectbox("Tipo", ["Teoria", "Exercícios", "Revisão"])
+            conteudo = st.text_area("Descrição do Conteúdo")
+            dica_prof = st.text_input("Dica do Professor/Mnemônico")
+            link_aula = st.text_input("Link da Aula no Estratégia")
+            
+            if st.form_submit_button("Cadastrar Tarefa"):
+                nova_linha = {
+                    "ID": nova_id, "Matéria": materia, "Aula": aula, 
+                    "Conteúdo": conteudo, "Dica": dica_prof, "Link": link_aula,
+                    "Status": "Pendente", "Horas": 0.0
+                }
+                df = pd.concat([df, pd.DataFrame([nova_linha])], ignore_index=True)
+                salvar_dados(df)
+                st.success(f"Tarefa {materia} Aula {aula} adicionada!")
+                st.rerun()
+
+    st.divider()
+    st.write("### 📖 Guia de Referência Rápida (Dicas do PDF)")
+    for index, row in df.iterrows():
+        with st.expander(f"Tarefa {row['ID']}: {row['Matéria']} - Aula {row['Aula']}"):
+            st.write(f"**Conteúdo:** {row['Conteúdo']}")
+            st.warning(f"💡 {row['Dica']}")
+            st.link_button("Ir para o curso", row['Link'])
