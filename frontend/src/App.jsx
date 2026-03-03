@@ -124,8 +124,8 @@ function App() {
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
                         <span className={`px-2.5 py-1 inline-flex text-xs leading-5 font-semibold rounded-md ${task.tipo === 'Teoria' ? 'bg-blue-50 text-blue-700' :
-                            task.tipo === 'Revisão' ? 'bg-purple-50 text-purple-700' :
-                              'bg-emerald-50 text-emerald-700'
+                          task.tipo === 'Revisão' ? 'bg-purple-50 text-purple-700' :
+                            'bg-emerald-50 text-emerald-700'
                           }`}>
                           Aula {task.trilha}
                         </span>
@@ -155,8 +155,8 @@ function App() {
                         value={task.Status}
                         onChange={(e) => updateTaskStatus(task.id, e.target.value, undefined)}
                         className={`text-sm font-semibold rounded-lg border-0 py-1.5 pl-3 pr-8 shadow-sm ring-1 ring-inset focus:ring-2 focus:ring-inset sm:text-sm sm:leading-6 cursor-pointer transition-shadow ${task.Status === 'Concluído' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200 focus:ring-emerald-500' :
-                            task.Status === 'Em Execução' ? 'bg-amber-50 text-amber-700 ring-amber-200 focus:ring-amber-500' :
-                              'bg-slate-50 text-slate-700 ring-slate-200 focus:ring-slate-500'
+                          task.Status === 'Em Execução' ? 'bg-amber-50 text-amber-700 ring-amber-200 focus:ring-amber-500' :
+                            'bg-slate-50 text-slate-700 ring-slate-200 focus:ring-slate-500'
                           }`}
                       >
                         <option value="Pendente" className="bg-white text-slate-800">Pendente</option>
@@ -192,7 +192,7 @@ function App() {
 
               <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
 
-              <div className="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl w-full border border-slate-100">
+              <div className="relative z-10 inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl w-full border border-slate-100">
                 <div className="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                   <div className="sm:flex sm:items-start">
                     <div className="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">

@@ -90,7 +90,7 @@ async def update_task(task_id: int, task_update: TaskUpdate):
 @app.get("/api/tasks/{task_id}/description")
 async def get_task_description(task_id: int):
     # Try to find a markdown file for the task
-    md_file = f"task_{task_id}.md"
+    md_file = f"tarefas/task_{task_id}.md"
     if os.path.exists(md_file):
         with open(md_file, "r", encoding="utf-8") as f:
             content = f.read()
