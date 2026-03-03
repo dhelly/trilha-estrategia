@@ -11,4 +11,4 @@ wheels/
 
 # Ignorar arquivos de dados privados
 *.jsonl
-progresso_tcu_auditor.csv
+meu_progresso_tcu.csv

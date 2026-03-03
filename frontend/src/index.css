@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+@theme {
+  --color-tcu-blue: #0A3D73;
+  --color-tcu-gold: #CBA052;
+}
+
+body {
+  @apply bg-slate-50 text-slate-800 font-sans antialiased;
+}
