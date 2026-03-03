@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import axios from 'axios'
 import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 import './App.css'
 
 const API_URL = 'http://localhost:8000/api'
@@ -214,7 +215,14 @@ function App() {
                           </div>
                         ) : (
                           <article className="prose prose-slate prose-sm sm:prose-base max-w-none">
-                            <ReactMarkdown>{taskContent}</ReactMarkdown>
+                            <ReactMarkdown
+                              remarkPlugins={[remarkGfm]}
+                              components={{
+                                a: ({ node, ...props }) => <a {...props} target="_blank" rel="noopener noreferrer" />
+                              }}
+                            >
+                              {taskContent}
+                            </ReactMarkdown>
                           </article>
                         )}
                       </div>
